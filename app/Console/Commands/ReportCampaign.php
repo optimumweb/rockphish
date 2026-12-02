@@ -40,12 +40,15 @@ class ReportCampaign extends Command
             return Command::INVALID;
         }
 
+        $submitted = collect();
         $hooked = collect();
         $opened = collect();
         $unopened = collect();
 
         foreach ($campaign->emails as $email) {
-            if (isset($email->hooked_at)) {
+            if (isset($email->submitted_at)) {
+                $submitted->push($email->target);
+            } elseif (isset($email->hooked_at)) {
                 $hooked->push($email->target);
             } elseif (isset($email->opened_at)) {
                 $opened->push($email->target);
@@ -54,9 +57,17 @@ class ReportCampaign extends Command
             }
         }
 
+        $submittedCount = $submitted->count();
         $hookedCount = $hooked->count();
         $openedCount = $opened->count();
         $unopenedCount = $unopened->count();
+
+        $this->line(str_repeat('-', 30));
+        $this->line("Submitted credentials ({$submittedCount})");
+        $this->line(str_repeat('-', 30));
+        foreach ($submitted as $target) {
+            $this->line($target);
+        }
 
         $this->line(str_repeat('-', 30));
         $this->line("Hooked ({$hookedCount})");
