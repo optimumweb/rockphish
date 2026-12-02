@@ -23,6 +23,7 @@ class Email extends Model
         'sent_at' => 'datetime',
         'opened_at' => 'datetime',
         'hooked_at' => 'datetime',
+        'submitted_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
@@ -79,6 +80,29 @@ class Email extends Model
     public function hook(bool $save = true): void
     {
         $this->hooked_at = now();
+
+        if ($save) {
+            $this->saveOrFail();
+        }
+    }
+
+    /**
+     * Record that the target submitted the simulated login form.
+     *
+     * Only the fact (and time) of submission is stored. The credentials the
+     * target typed are never passed to this method, never logged, and never
+     * persisted — by design, for a phishing awareness test we only need to
+     * know *who* was willing to hand over their credentials, not what they are.
+     */
+    public function submit(bool $save = true): void
+    {
+        $this->submitted_at = now();
+
+        // A submission also implies the link was opened and hooked. Backfill
+        // those milestones in case the target reached the form via a path that
+        // didn't set them (e.g. a cached page).
+        $this->opened_at ??= now();
+        $this->hooked_at ??= now();
 
         if ($save) {
             $this->saveOrFail();
