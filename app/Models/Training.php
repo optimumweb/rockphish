@@ -70,4 +70,26 @@ class Training extends Model
     {
         return $this->hasMany(Enrollment::class);
     }
+
+    /**
+     * Enroll a target by email, reusing an existing enrollment if one exists
+     * so a person is never double-enrolled in the same training.
+     *
+     * @return array{0: Enrollment, 1: bool}  [enrollment, wasCreated]
+     */
+    public function enroll(string $email, array $attributes = []): array
+    {
+        $existing = $this->enrollments()->where('target_email', $email)->first();
+
+        if ($existing) {
+            return [$existing, false];
+        }
+
+        $enrollment = $this->enrollments()->create(array_merge(
+            ['target_email' => $email],
+            $attributes,
+        ));
+
+        return [$enrollment, true];
+    }
 }
