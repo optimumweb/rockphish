@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# rockphish
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A self-hosted **phishing simulation** tool for security-awareness testing. Build an
+email campaign, send it to a list of targets, and track who opened the message and
+who clicked through ("got hooked") — all from the command line.
 
-## About Laravel
+Built with [Laravel 10](https://laravel.com) (PHP 8.1+).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> ⚠️ **Authorized use only.** This tool is intended for internal security-awareness
+> training and sanctioned penetration testing. Only send simulated phishing emails to
+> people/organizations who have consented to being tested.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## How it works
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The app models three things:
 
-## Learning Laravel
+| Model | What it is |
+| --- | --- |
+| **Account** | A tenant/owner that groups campaigns. Each user belongs to an account. |
+| **Campaign** | A phishing template: subject, HTML `body`, sender details, the landing-page content (`hooked_title` / `hooked_body`), a sending `domain`, and a `targets` list (emails separated by commas, semicolons, or newlines). |
+| **Email** | One campaign email addressed to one target. Records `sent_at`, `opened_at`, and `hooked_at` timestamps. |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### The campaign lifecycle
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1. **Create a campaign** (via the database / Tinker — there is no admin UI yet),
+   including its `targets` list and `domain`.
+2. **Send it** with `php artisan app:campaign:send {uuid}`. For each target the command
+   creates an `Email` record and delivers a `CampaignEmail` mailable.
+3. **Track opens.** Each email embeds a 1×1 tracking pixel pointing at
+   `/open/{email}`. When the recipient's mail client loads it, `PhishController@opened`
+   stamps `opened_at`.
+4. **Track hooks.** Links in the body use the `%hook%` placeholder, which is replaced
+   with a `/hook/{email}` URL. Clicking it hits `PhishController@hooked`, which stamps
+   `hooked_at` and shows the landing page (`resources/views/phish/hooked.blade.php`).
+5. **Report** with `php artisan app:campaign:report {uuid}` to see targets grouped into
+   **Hooked**, **Opened**, and **Unopened**.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Routing & domains
 
-## Laravel Sponsors
+Tracking links are served from the campaign's own `domain` via a wildcard route group
+(`Route::domain('{domain}')` in `routes/web.php`), so a single install can host tracking
+URLs for many look-alike domains.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Artisan commands
 
-### Premium Partners
+```bash
+# Send (or resend) a campaign's emails to its targets
+php artisan app:campaign:send {campaign-uuid} [--force] [--resend]
+#   --force    skip the confirmation prompt
+#   --resend   re-send even to targets already marked sent_at
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+# Print a hooked / opened / unopened report for a campaign
+php artisan app:campaign:report {campaign-uuid}
+```
 
-## Contributing
+Emails already marked as sent are skipped unless `--resend` is passed, so the send
+command is safe to re-run.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Getting started
 
-## Code of Conduct
+```bash
+# 1. Install dependencies
+composer install
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 2. Configure environment
+cp .env.example .env
+php artisan key:generate
+#   set DB_* credentials and your MAIL_* (SMTP) settings in .env
 
-## Security Vulnerabilities
+# 3. Create the schema
+php artisan migrate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 4. Serve the app (or point a web server at public/)
+php artisan serve
+```
 
-## License
+Then create a campaign and run the send command above. Mail delivery uses Laravel's
+mailer, so configure your `MAIL_*` settings for a real SMTP relay before sending.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Key files
+
+```
+app/
+  Console/Commands/SendCampaign.php    # app:campaign:send
+  Console/Commands/ReportCampaign.php  # app:campaign:report
+  Http/Controllers/PhishController.php  # /open and /hook tracking endpoints
+  Mail/CampaignEmail.php               # the mailable (body + tracking pixel)
+  Models/{Account,Campaign,Email}.php  # domain models
+routes/web.php                         # home + domain-based tracking routes
+resources/views/
+  mail/campaign-email.blade.php        # email template + tracking pixel
+  phish/hooked.blade.php               # landing page shown after a click
+database/migrations/                   # accounts, campaigns, emails schema
+```
+
+## Tech stack
+
+- **Laravel 10** / PHP 8.1+
+- **Sentry** for error reporting (`sentry/sentry-laravel`)
+- Models use UUID route keys and soft deletes
