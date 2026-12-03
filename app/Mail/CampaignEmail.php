@@ -24,8 +24,19 @@ class CampaignEmail extends Mailable
     {
         $this->email = $email;
         $this->campaign = $email->campaign;
-        $this->openedPath = route('phish.opened', ['email' => $email, 'domain' => $this->campaign->domain]);
-        $this->hookedPath = route('phish.hooked', ['email' => $email, 'domain' => $this->campaign->domain]);
+
+        // A campaign's domain is optional. When set, use the domain-based tracking
+        // routes; otherwise fall back to the app's own domain so URL generation
+        // doesn't fail on the required {domain} parameter.
+        if ($domain = $this->campaign->domain) {
+            $params = ['email' => $email, 'domain' => $domain];
+            $this->openedPath = route('phish.opened', $params);
+            $this->hookedPath = route('phish.hooked', $params);
+        } else {
+            $this->openedPath = route('phish.default.opened', ['email' => $email]);
+            $this->hookedPath = route('phish.default.hooked', ['email' => $email]);
+        }
+
         $this->body = str_replace('%hook%', $this->hookedPath, $this->campaign->body);
     }
 
