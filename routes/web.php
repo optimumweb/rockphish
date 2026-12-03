@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Admin\LessonController as AdminLessonController;
+use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
+use App\Http\Controllers\Admin\TrainingController as AdminTrainingController;
 use App\Http\Controllers\PhishController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TrainingController;
@@ -26,14 +31,33 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard', function () {
-    return redirect()->route('home');
-})->middleware(['auth'])->name('dashboard');
+// Breeze redirects here after login; send admins to the training dashboard.
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Training administration.
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('trainings', AdminTrainingController::class);
+        Route::patch('trainings/{training}/publish', [AdminTrainingController::class, 'togglePublish'])
+            ->name('trainings.publish');
+
+        Route::resource('trainings.lessons', AdminLessonController::class)->except(['index', 'show']);
+        Route::resource('trainings.questions', AdminQuestionController::class)->except(['index', 'show']);
+
+        Route::get('trainings/{training}/enrollments', [AdminEnrollmentController::class, 'index'])
+            ->name('trainings.enrollments.index');
+        Route::post('trainings/{training}/enrollments', [AdminEnrollmentController::class, 'store'])
+            ->name('trainings.enrollments.store');
+        Route::delete('trainings/{training}/enrollments/{enrollment}', [AdminEnrollmentController::class, 'destroy'])
+            ->name('trainings.enrollments.destroy');
+    });
 });
 
 require __DIR__.'/auth.php';
