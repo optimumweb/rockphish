@@ -171,6 +171,7 @@ class Enrollment extends Model
         $passed = $score >= $this->training->pass_mark;
 
         $this->attempts = $this->attempts + 1;
+        $this->started_at ??= now(); // attempting the quiz counts as started
 
         // Keep the best score across attempts.
         if ($this->score === null || $score > $this->score) {

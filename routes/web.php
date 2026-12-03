@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PhishController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,6 +37,22 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+/*
+|--------------------------------------------------------------------------
+| Training (public, no login)
+|--------------------------------------------------------------------------
+| Each learner is identified solely by their enrollment UUID in the URL.
+*/
+
+Route::prefix('training')->name('training.')->group(function () {
+    Route::get('/{enrollment}', [TrainingController::class, 'show'])->name('show');
+    Route::get('/{enrollment}/lesson/{lesson}', [TrainingController::class, 'lesson'])->name('lesson');
+    Route::post('/{enrollment}/lesson/{lesson}/complete', [TrainingController::class, 'completeLesson'])->name('lesson.complete');
+    Route::get('/{enrollment}/quiz', [TrainingController::class, 'quiz'])->name('quiz');
+    Route::post('/{enrollment}/quiz', [TrainingController::class, 'submitQuiz'])->name('quiz.submit');
+    Route::get('/{enrollment}/result', [TrainingController::class, 'result'])->name('result');
+});
 
 /*
 |--------------------------------------------------------------------------
