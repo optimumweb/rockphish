@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Enrollment;
 use App\Models\Lesson;
+use App\Models\Training;
 use Illuminate\Http\Request;
 
 /**
@@ -79,7 +80,7 @@ class TrainingController extends Controller
         }
 
         return redirect()->route('training.show', $enrollment)
-            ->with('status', 'All lessons complete — you can now take the quiz.');
+            ->with('status', __('All lessons complete — you can now take the quiz.'));
     }
 
     /**
@@ -152,6 +153,9 @@ class TrainingController extends Controller
         $training = $enrollment->training;
 
         abort_if($training === null || ! $training->is_published, 404);
+
+        // Deliver the learner UI in the training's language.
+        app()->setLocale($training->locale ?: Training::DEFAULT_LOCALE);
 
         return $training;
     }

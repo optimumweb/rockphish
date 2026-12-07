@@ -14,6 +14,18 @@
         <x-input-error :messages="$errors->get('description')" class="mt-1" />
     </div>
 
+    <div>
+        <x-input-label for="locale" value="Language" />
+        <select id="locale" name="locale" required
+                class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+            @foreach (\App\Models\Training::LOCALES as $code => $label)
+                <option value="{{ $code }}" @selected(old('locale', $training->locale ?? \App\Models\Training::DEFAULT_LOCALE) === $code)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <p class="mt-1 text-sm text-gray-500">Learners see the training pages (buttons, quiz, results) in this language. Write the lessons and questions in it too.</p>
+        <x-input-error :messages="$errors->get('locale')" class="mt-1" />
+    </div>
+
     <div class="grid grid-cols-2 gap-4">
         <div>
             <x-input-label for="pass_mark" value="Pass mark (%)" />

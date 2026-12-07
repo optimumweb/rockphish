@@ -14,7 +14,7 @@ class TrainingFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function makeTraining(bool $published = true): Training
+    protected function makeTraining(bool $published = true, string $locale = 'en'): Training
     {
         $account = Account::create(['name' => 'Test']);
 
@@ -24,6 +24,7 @@ class TrainingFlowTest extends TestCase
             'description' => 'Learn the basics.',
             'pass_mark' => 70,
             'is_published' => $published,
+            'locale' => $locale,
         ]);
 
         $training->lessons()->create(['title' => 'Lesson A', 'body' => '<p>A</p>', 'position' => 1]);
@@ -153,5 +154,55 @@ class TrainingFlowTest extends TestCase
         $fresh = $enrollment->fresh();
         $this->assertEquals(50, $fresh->score);
         $this->assertEquals(2, $fresh->attempts);
+    }
+
+    public function test_english_training_is_delivered_in_english(): void
+    {
+        $enrollment = $this->enroll($this->makeTraining());
+
+        $this->get(route('training.show', $enrollment))
+            ->assertOk()
+            ->assertSee('<html lang="en">', false)
+            ->assertSee('Your progress')
+            ->assertSee('Start the quiz');
+    }
+
+    public function test_french_training_is_delivered_in_french(): void
+    {
+        $training = $this->makeTraining(locale: 'fr');
+        $enrollment = $this->enroll($training);
+
+        $this->get(route('training.show', $enrollment))
+            ->assertOk()
+            ->assertSee('<html lang="fr">', false)
+            ->assertSee('Votre progression')
+            ->assertSee('Commencer le quiz')
+            ->assertDontSee('Your progress');
+
+        $this->get(route('training.lesson', [$enrollment, $training->lessons->first()]))
+            ->assertOk()
+            ->assertSee('Marquer comme terminée et continuer');
+
+        $this->get(route('training.quiz', $enrollment))
+            ->assertOk()
+            ->assertSee('Soumettre mes réponses');
+
+        $questions = $training->questions;
+        $this->post(route('training.quiz.submit', $enrollment), ['answers' => [
+            $questions[0]->id => 1, $questions[1]->id => 0,
+        ]]);
+
+        $this->get(route('training.result', $enrollment))
+            ->assertOk()
+            ->assertSee('Vous avez réussi !');
+    }
+
+    public function test_finishing_lessons_flashes_message_in_training_language(): void
+    {
+        $training = $this->makeTraining(locale: 'fr');
+        $enrollment = $this->enroll($training);
+
+        $this->post(route('training.lesson.complete', [$enrollment, $training->lessons->last()]))
+            ->assertSessionHas('status', 'Toutes les leçons sont terminées — vous pouvez maintenant faire le quiz.');
     }
 }

@@ -29,6 +29,7 @@ class AdminTrainingTest extends TestCase
         $response = $this->actingAs($user)->post(route('admin.trainings.store'), [
             'title' => 'New Training',
             'description' => 'Desc',
+            'locale' => 'fr',
             'pass_mark' => 80,
         ]);
 
@@ -36,7 +37,29 @@ class AdminTrainingTest extends TestCase
 
         $this->assertNotNull($training);
         $this->assertEquals($user->account_id, $training->account_id);
+        $this->assertEquals('fr', $training->locale);
         $response->assertRedirect(route('admin.trainings.show', $training));
+    }
+
+    public function test_training_language_must_be_supported(): void
+    {
+        $user = $this->admin();
+
+        $this->actingAs($user)->post(route('admin.trainings.store'), [
+            'title' => 'Bad Language',
+            'locale' => 'de',
+            'pass_mark' => 80,
+        ])->assertSessionHasErrors('locale');
+
+        $this->assertDatabaseMissing('trainings', ['title' => 'Bad Language']);
+    }
+
+    public function test_training_defaults_to_english(): void
+    {
+        $training = Training::create(['account_id' => $this->admin()->account_id, 'title' => 'T', 'pass_mark' => 70]);
+
+        $this->assertEquals('en', $training->locale);
+        $this->assertEquals('English', $training->language);
     }
 
     public function test_admin_can_add_a_lesson_and_question(): void

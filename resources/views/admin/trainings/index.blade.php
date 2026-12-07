@@ -18,6 +18,7 @@
                     <thead class="bg-gray-50">
                         <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             <th class="px-6 py-3">Title</th>
+                            <th class="px-6 py-3">Language</th>
                             <th class="px-6 py-3">Status</th>
                             <th class="px-6 py-3 text-center">Lessons</th>
                             <th class="px-6 py-3 text-center">Questions</th>
@@ -33,6 +34,7 @@
                                         {{ $training->title }}
                                     </a>
                                 </td>
+                                <td class="px-6 py-4 text-gray-600">{{ $training->language }}</td>
                                 <td class="px-6 py-4">
                                     @if ($training->is_published)
                                         <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">Published</span>
@@ -49,7 +51,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-6 py-10 text-center text-gray-500">No trainings yet.</td></tr>
+                            <tr><td colspan="7" class="px-6 py-10 text-center text-gray-500">No trainings yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

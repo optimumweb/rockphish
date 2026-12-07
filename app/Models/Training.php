@@ -14,10 +14,22 @@ class Training extends Model
     use HasFactory,
         SoftDeletes;
 
+    /**
+     * Languages a training can be delivered in, keyed by locale code.
+     * Labels are each language's own name, so they read correctly in any UI.
+     */
+    public const LOCALES = [
+        'en' => 'English',
+        'fr' => 'Français',
+    ];
+
+    public const DEFAULT_LOCALE = 'en';
+
     protected $fillable = [
         'account_id',
         'title',
         'description',
+        'locale',
         'pass_mark',
         'is_published',
         'position',
@@ -38,7 +50,16 @@ class Training extends Model
 
         static::creating(function (self $training) {
             $training->uuid ??= Str::uuid();
+            $training->locale ??= self::DEFAULT_LOCALE;
         });
+    }
+
+    /**
+     * Human-readable name of the training's language.
+     */
+    public function getLanguageAttribute(): string
+    {
+        return self::LOCALES[$this->locale] ?? $this->locale;
     }
 
     public function __toString()

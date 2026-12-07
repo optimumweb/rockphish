@@ -14,7 +14,7 @@
                     <h1 class="title is-2">{{ $lesson->title }}</h1>
 
                     @if ($isComplete)
-                        <span class="tag is-success is-light mb-4">✓ Completed</span>
+                        <span class="tag is-success is-light mb-4">✓ {{ __('Completed') }}</span>
                     @endif
 
                     @if ($lesson->embed_url)
@@ -22,7 +22,7 @@
                             @if (preg_match('~\.(mp4|webm|ogg)(\?|$)~i', $lesson->embed_url))
                                 <video controls style="width:100%;border-radius:8px;">
                                     <source src="{{ $lesson->embed_url }}">
-                                    Your browser does not support the video tag.
+                                    {{ __('Your browser does not support the video tag.') }}
                                 </video>
                             @else
                                 <figure class="image is-16by9">
@@ -45,11 +45,11 @@
                         <div class="level-left">
                             @if ($prev)
                                 <a href="{{ route('training.lesson', [$enrollment, $prev]) }}" class="button is-light">
-                                    &lsaquo; Previous
+                                    &lsaquo; {{ __('Previous') }}
                                 </a>
                             @else
                                 <a href="{{ route('training.show', $enrollment) }}" class="button is-light">
-                                    &lsaquo; Overview
+                                    &lsaquo; {{ __('Overview') }}
                                 </a>
                             @endif
                         </div>
@@ -58,9 +58,9 @@
                                 @csrf
                                 <button type="submit" class="button is-link">
                                     @if ($next)
-                                        Mark complete &amp; continue &rsaquo;
+                                        {{ __('Mark complete & continue') }} &rsaquo;
                                     @else
-                                        Mark complete &amp; finish
+                                        {{ __('Mark complete & finish') }}
                                     @endif
                                 </button>
                             </form>

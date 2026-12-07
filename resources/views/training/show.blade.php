@@ -12,7 +12,7 @@
 
                     <nav class="breadcrumb is-small" aria-label="breadcrumbs">
                         <ul>
-                            <li class="is-active"><a href="#">Security Awareness Training</a></li>
+                            <li class="is-active"><a href="#">{{ __('Security Awareness Training') }}</a></li>
                         </ul>
                     </nav>
 
@@ -20,7 +20,7 @@
 
                     @if ($enrollment->target_name)
                         <p class="subtitle is-6 has-text-grey">
-                            Assigned to {{ $enrollment->target_name }}
+                            {{ __('Assigned to :name', ['name' => $enrollment->target_name]) }}
                         </p>
                     @endif
 
@@ -30,21 +30,21 @@
 
                     @if ($enrollment->isComplete() && $enrollment->passed)
                         <div class="notification is-success">
-                            <strong>✓ Training complete.</strong> You passed with a score of {{ $enrollment->score }}%.
+                            <strong>✓ {{ __('Training complete.') }}</strong> {{ __('You passed with a score of :score%.', ['score' => $enrollment->score]) }}
                         </div>
                     @endif
 
                     {{-- Progress --}}
                     <div class="block">
                         <div class="level is-mobile mb-1">
-                            <div class="level-left"><p class="heading mb-0">Your progress</p></div>
+                            <div class="level-left"><p class="heading mb-0">{{ __('Your progress') }}</p></div>
                             <div class="level-right"><p class="heading mb-0">{{ $progress }}%</p></div>
                         </div>
                         <progress class="progress is-link" value="{{ $progress }}" max="100">{{ $progress }}%</progress>
                     </div>
 
                     {{-- Lessons --}}
-                    <h2 class="title is-4">Lessons</h2>
+                    <h2 class="title is-4">{{ __('Lessons') }}</h2>
                     <div class="block">
                         @foreach ($lessons as $i => $lesson)
                             @php $done = $completedIds->contains($lesson->id); @endphp
@@ -56,11 +56,11 @@
                                     {{ $done ? '✓' : $i + 1 }}
                                 </span>
                                 <span class="is-flex-grow-1">
-                                    <span class="heading mb-0">Lesson {{ $i + 1 }}{{ $done ? ' · completed' : '' }}</span>
+                                    <span class="heading mb-0">{{ __('Lesson :number', ['number' => $i + 1]) }}{{ $done ? ' · ' . __('completed') : '' }}</span>
                                     <span class="title is-5">{{ $lesson->title }}</span>
                                 </span>
                                 @if ($lesson->video_url)
-                                    <span class="tag is-light">Video</span>
+                                    <span class="tag is-light">{{ __('Video') }}</span>
                                 @endif
                                 <span class="has-text-grey is-size-4">&rsaquo;</span>
                             </a>
@@ -69,22 +69,22 @@
 
                     {{-- Quiz --}}
                     @if ($training->questions->isNotEmpty())
-                        <h2 class="title is-4">Knowledge check</h2>
+                        <h2 class="title is-4">{{ __('Knowledge check') }}</h2>
                         <div class="box">
                             <p class="block">
-                                Test your knowledge. You need <strong>{{ $training->pass_mark }}%</strong> to pass.
-                                You can retake the quiz as many times as you need.
+                                {!! __('Test your knowledge. You need :mark to pass.', ['mark' => '<strong>' . $training->pass_mark . '%</strong>']) !!}
+                                {{ __('You can retake the quiz as many times as you need.') }}
                             </p>
                             @unless ($allLessonsComplete)
-                                <p class="help">Tip: finish all the lessons first for the best chance of passing.</p>
+                                <p class="help">{{ __('Tip: finish all the lessons first for the best chance of passing.') }}</p>
                             @endunless
                             <a href="{{ route('training.quiz', $enrollment) }}" class="button is-link is-medium mt-3">
-                                {{ $enrollment->attempts > 0 ? 'Retake the quiz' : 'Start the quiz' }}
+                                {{ $enrollment->attempts > 0 ? __('Retake the quiz') : __('Start the quiz') }}
                             </a>
                             @if ($enrollment->attempts > 0)
                                 <p class="help mt-2">
-                                    Best score so far: <strong>{{ $enrollment->score }}%</strong>
-                                    ({{ $enrollment->passed ? 'passed' : 'not yet passed' }})
+                                    {{ __('Best score so far:') }} <strong>{{ $enrollment->score }}%</strong>
+                                    ({{ $enrollment->passed ? __('passed') : __('not yet passed') }})
                                 </p>
                             @endif
                         </div>

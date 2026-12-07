@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Training;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TrainingController extends Controller
 {
@@ -18,7 +19,7 @@ class TrainingController extends Controller
 
     public function create()
     {
-        return view('admin.trainings.create', ['training' => new Training(['pass_mark' => 70])]);
+        return view('admin.trainings.create', ['training' => new Training(['pass_mark' => 70, 'locale' => Training::DEFAULT_LOCALE])]);
     }
 
     public function store(Request $request)
@@ -80,6 +81,7 @@ class TrainingController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'locale' => ['required', Rule::in(array_keys(Training::LOCALES))],
             'pass_mark' => ['required', 'integer', 'min:0', 'max:100'],
             'position' => ['nullable', 'integer'],
         ]);

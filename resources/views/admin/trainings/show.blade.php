@@ -3,6 +3,7 @@
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $training->title }}</h2>
+                <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700">{{ $training->language }}</span>
                 @if ($training->is_published)
                     <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">Published</span>
                 @else
