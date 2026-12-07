@@ -1,3 +1,14 @@
 html,
 body
     min-height: 100vh
+
+// Training pages: neutral surfaces instead of the brand cyan, which
+// $scheme-main applies to the page background, boxes and inputs site-wide.
+html.is-training
+    background-color: $white
+
+    body
+        background-color: $white
+
+    .box
+        background-color: $white

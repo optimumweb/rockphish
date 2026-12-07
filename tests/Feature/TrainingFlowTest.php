@@ -162,7 +162,7 @@ class TrainingFlowTest extends TestCase
 
         $this->get(route('training.show', $enrollment))
             ->assertOk()
-            ->assertSee('<html lang="en">', false)
+            ->assertSee('<html lang="en" ', false)
             ->assertSee('Your progress')
             ->assertSee('Start the quiz');
     }
@@ -174,7 +174,7 @@ class TrainingFlowTest extends TestCase
 
         $this->get(route('training.show', $enrollment))
             ->assertOk()
-            ->assertSee('<html lang="fr">', false)
+            ->assertSee('<html lang="fr" ', false)
             ->assertSee('Votre progression')
             ->assertSee('Commencer le quiz')
             ->assertDontSee('Your progress');

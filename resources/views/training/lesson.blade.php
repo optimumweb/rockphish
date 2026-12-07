@@ -1,4 +1,4 @@
-<x-layout :metaTitle="$lesson->title" :noindex="true">
+<x-layout :metaTitle="$lesson->title" :noindex="true" htmlClass="is-training">
     <section class="section">
         <div class="container">
             <div class="columns is-centered">
